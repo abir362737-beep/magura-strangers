@@ -3,6 +3,7 @@ const SERVER_URL = "https://magura-strangers.onrender.com";
 const socket = io(SERVER_URL);
 
 const startBtn = document.getElementById("startBtn");
+const welcome = document.getElementById("welcome");
 const chatBox = document.getElementById("chatBox");
 const statusText = document.getElementById("status");
 const messages = document.getElementById("messages");
@@ -10,24 +11,29 @@ const messageInput = document.getElementById("messageInput");
 const sendBtn = document.getElementById("sendBtn");
 const nextBtn = document.getElementById("nextBtn");
 const endBtn = document.getElementById("endBtn");
+const onlineCount = document.getElementById("onlineCount");
 
 let matched = false;
 
-function showMessage(text, type = "system") {
-  const item = document.createElement("p");
-  item.textContent = text;
-  item.className = type;
-  messages.appendChild(item);
-  messages.scrollTop = messages.scrollHeight;
-}
-
 socket.on("connect", () => {
-  statusText.textContent = "Connected. Ready to chat!";
+  statusText.textContent = "Connected! Ready to chat.";
 });
 
 socket.on("connect_error", () => {
-  statusText.textContent = "Server connection failed. Please retry.";
+  statusText.textContent = "Server connection failed. Try again.";
 });
+
+socket.on("online-count", (count) => {
+  onlineCount.textContent = count;
+});
+
+function addMessage(text, type) {
+  const bubble = document.createElement("div");
+  bubble.className = "message " + type;
+  bubble.textContent = text;
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
 
 startBtn.addEventListener("click", () => {
   if (!socket.connected) {
@@ -35,29 +41,25 @@ startBtn.addEventListener("click", () => {
     return;
   }
 
-  messages.textContent = "";
+  messages.innerHTML = "";
+  welcome.hidden = true;
   chatBox.hidden = false;
-  startBtn.disabled = true;
+  matched = false;
   statusText.textContent = "Finding a stranger...";
   socket.emit("find-partner");
 });
 
 socket.on("waiting", () => {
   statusText.textContent = "Waiting for a stranger...";
-  showMessage("Looking for someone to chat with...");
+  addMessage("Looking for someone to chat with...", "system");
 });
 
 socket.on("matched", () => {
   matched = true;
-  messages.textContent = "";
-  statusText.textContent = "You are connected! Say hello.";
-  showMessage("You are now chatting anonymously!");
-});
-
-sendBtn.addEventListener("click", sendMessage);
-
-messageInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") sendMessage();
+  messages.innerHTML = "";
+  statusText.textContent = "You are connected!";
+  addMessage("You are now chatting anonymously!", "system");
+  messageInput.focus();
 });
 
 function sendMessage() {
@@ -66,16 +68,24 @@ function sendMessage() {
   if (!matched || !message || message.length > 1000) return;
 
   socket.emit("message", message);
-  showMessage("You: " + message, "mine");
+  addMessage(message, "mine");
   messageInput.value = "";
 }
 
+sendBtn.addEventListener("click", sendMessage);
+
+messageInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") sendMessage();
+});
+
 socket.on("message", (message) => {
-  showMessage("Stranger: " + message, "theirs");
+  addMessage(message, "theirs");
 });
 
 nextBtn.addEventListener("click", () => {
-  messages.textContent = "";
+  if (!socket.connected) return;
+
+  messages.innerHTML = "";
   matched = false;
   statusText.textContent = "Finding a new stranger...";
   socket.emit("find-partner");
@@ -85,12 +95,12 @@ endBtn.addEventListener("click", () => {
   socket.emit("next");
   matched = false;
   chatBox.hidden = true;
-  startBtn.disabled = false;
-  statusText.textContent = "Chat ended. Start again when ready.";
+  welcome.hidden = false;
+  statusText.textContent = "Chat ended. Start again!";
 });
 
 socket.on("partner-left", () => {
   matched = false;
-  showMessage("The stranger has left the chat.");
+  addMessage("Stranger has left the chat.", "system");
   statusText.textContent = "Stranger disconnected.";
 });
