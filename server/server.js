@@ -19,6 +19,10 @@ const io = new Server(server, {
 let waitingUser = null;
 const partners = new Map();
 
+function updateOnlineCount() {
+  io.emit("online-count", io.engine.clientsCount);
+}
+
 function disconnectPair(id) {
   const partnerId = partners.get(id);
   partners.delete(id);
@@ -30,6 +34,8 @@ function disconnectPair(id) {
 }
 
 io.on("connection", (socket) => {
+  updateOnlineCount();
+
   socket.on("find-partner", () => {
     disconnectPair(socket.id);
 
@@ -75,7 +81,9 @@ io.on("connection", (socket) => {
     if (waitingUser === socket.id) {
       waitingUser = null;
     }
+
     disconnectPair(socket.id);
+    updateOnlineCount();
   });
 });
 
@@ -84,6 +92,7 @@ app.get("/", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
 server.listen(PORT, () => {
   console.log("Server running on port " + PORT);
 });
