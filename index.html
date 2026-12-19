@@ -1,21 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Magura Strangers</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="app">
-    <nav class="navbar">
-      <div class="logo">Magura <span>Strangers</span></div>
-      <div class="online">● Online</div>
-    </nav>
+  <nav class="navbar">
+    <div class="logo">Magura <span>Strangers</span></div>
+    <div class="online">
+      🟢 <span id="onlineCount">0</span> People Online
+    </div>
+  </nav>
 
-    <main class="hero">
+  <main class="hero">
+
+    <section id="welcome">
       <div class="icon">💬</div>
       <p class="tagline">YOUR IDENTITY, YOUR SECRET</p>
 
@@ -27,26 +29,47 @@
         Meet new people and chat anonymously.
       </p>
 
-      <button id="startBtn">Start Anonymous Chat →</button>
+      <button id="startBtn">
+        Start Anonymous Chat →
+      </button>
 
       <p id="status">🔒 No registration required</p>
+    </section>
 
-      <section id="chatBox" hidden>
-        <div id="messages"></div>
+    <section id="chatBox" hidden>
 
+      <header class="chat-header">
+        <div class="avatar">S</div>
+
+        <div class="person">
+          <strong>Stranger</strong>
+          <small>● Anonymous chat</small>
+        </div>
+
+        <span class="lock">🔒</span>
+      </header>
+
+      <div id="messages"></div>
+
+      <div class="message-area">
         <input
           id="messageInput"
           type="text"
-          placeholder="Write a message..."
+          placeholder="Type a message..."
           maxlength="1000"
         >
 
-        <button id="sendBtn">Send</button>
+        <button id="sendBtn">➤</button>
+      </div>
+
+      <div class="chat-actions">
         <button id="nextBtn">Next Stranger</button>
         <button id="endBtn">End Chat</button>
-      </section>
-    </main>
-  </div>
+      </div>
+
+    </section>
+
+  </main>
 
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="script.js"></script>
